@@ -212,7 +212,7 @@ def game_run(game_info):
                         player["inventory"][command[1]] = depth_search_pop(game["pages"][page]["props"], command[1])
                         print("You take the {0}. \"{1}\"".format(command[1],describe(game, page, player, player["inventory"][command[1]])))
                     else:
-                        print("That item is not takeable")
+                        print("The {0} is not takeable".format(command[1]))
                 else:
                     print("There's not a {0} here for you to take.".format(command[1]))
             else:
@@ -267,7 +267,7 @@ def game_run(game_info):
                                     game["pages"][page]["props"][command[2]]["tags"]["locked"] = 1
                                 used = True
                             else:
-                                print("There's no reaction when you try to use the {0} on this area's {1}".format(command[1],command[2]))
+                                print("There's no reaction when you try to use the {0} on the area's {1}".format(command[1],command[2]))
                         else: # either the player has the receiving item or it doesn't exist
                             item2 = depth_search(player["inventory"], command[2])
                             if item2: # if the player has the receiving item
@@ -281,7 +281,7 @@ def game_run(game_info):
                                         player["inventory"][command[2]]["tags"]["locked"] = 1
                                     used = True
                                 else:
-                                    print("There's no reaction when you use the {0} from the room on your {1}".format(command[1],command[2]))
+                                    print("There's no reaction when you use the {0} here on your {1}".format(command[1],command[2]))
                             else:
                                 print("You can't find a {0} to use the {1} on".format(command[2],command[1]))
                     else: # item1 not found 
@@ -295,8 +295,10 @@ def game_run(game_info):
             print(display_inventory(game, page, player, player["inventory"]))
         else:
             print("Unknown command. Type \"help\" for a list of commands")
-        command = input("> ").lower().split(" ")
-    return 1
+        if "finale" in game["pages"][page] and game["pages"][page]["finale"]: # Won! congrats
+            return 0
+        command = input("\n   > ").lower().split(" ")
+    return 0
 
 
 # ~~~~~~~~ Wrapper Loop ~~~~~~~~
@@ -309,7 +311,7 @@ while(True):
     if title == "quit" or title == "exit":
         break
     # run game
-    success = 0
+    success = 1
     for g in GAMES:
         if title == g[1].lower():
             #print("*** MAIN loading game ",end="")
@@ -318,10 +320,10 @@ while(True):
             #print(pathway,end="")
             success = game_run(g)
             break
-    if success == 0:
+    if success == 1:
         print("Game not found. ",end="")
     elif success < 0:
         print("Error loading game. ",end="")
     else:
-        print("Hope you enjoyed{0}! ".format(title),end="")
+        print("Hope you enjoyed {0}!\n\n".format(title),end="")
 print("Thanks for playing!")
