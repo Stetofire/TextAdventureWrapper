@@ -14,7 +14,7 @@ COMMANDS = [
     {"command":"quit","description":"Exits the game (see also \"exit\")"},
     {"command":"save","description":"Saves the game state"},
     {"command":"take","description":"Puts the item in your inventory. Useage: \"take [item]\""},
-    {"command":"use","description":"Applies an item to another or something in a room. Useage: \"use [item1] [item2]\""},
+    {"command":"use","description":"Applies an item to another or something in a room. Items can be used without having them in your inventory. Order of application matters. Useage: \"use [item1] [item2]\""},
 ]
 
 # ~~~~~~~~ Declaration of Functions ~~~~~~~~
@@ -150,7 +150,7 @@ def game_run(game_info):
     if not game:
         print("ERROR LOADING GAME. ABORTING ATTEMPT")
         return -1
-    print("\nWelcome to "+game["title"]+"!")
+    print("\nWelcome to "+game["description"]+"!")
 
 # ~~~~~~~~ Main Game Loop ~~~~~~~~
     command = "look".split(" ") # Give a room description right on startup
