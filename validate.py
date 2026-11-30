@@ -44,8 +44,8 @@ def game_validate(gameInfo):
         for t in tags:
             if t[0] == "tag":
                 pass
-        if "tag" not in game:
-            bad("tag","","")
+                if t[0] not in game:
+                    bad("tag","","")
     else: # game did not exist
         print("Error loading game")
         return -1
