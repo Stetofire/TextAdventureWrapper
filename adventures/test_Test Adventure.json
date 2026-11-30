@@ -3,7 +3,7 @@
     "pages" : {
         "template":{"description":["{ITEM}",{"ITEM":[[" IN ROOM UNLOCKED"," IN ROOM LOCKED"],[" IN INV UNLOCKED"," IN INV LOCKED"]]}],
                     "props":{"ITEM":{"description":["",{}],
-                                     "tags":{"takeable":1,"active":0,"key":"SOMETHING","lock":"SOMETHING","locked":0,"contents":{}}}
+                                     "tags":{"takeable":1,"active":0,"key":"SOMETHING","lock":"SOMETHING","locked":0,"restricted":"","contents":{}}}
                     }
             },
         "start":{"description":["It's the beginning. There's {test}an extra room to the North.",{"test":[["a test item here and ",""],["the dust from a test item and ",""]]}],
