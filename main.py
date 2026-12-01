@@ -238,7 +238,10 @@ def game_run(game_info):
                                     game["pages"][page]["props"][command[2]]["tags"]["locked"] = 1
                                 used = True
                             else:
-                                print("There's no reaction when you use your {0} on the {1} here".format(command[1],command[2]))
+                                if "usen't" in item["tags"] and command[2] in item["tags"]["usen't"]:
+                                    print(item["tags"]["usen't"][command[2]])
+                                else:
+                                    print("There's no reaction when you use your {0} on the {1}.".format(command[1],command[2]))
                         else: # either the player has the receiving item or it doesn't exist
                             item2 = depth_search(player["inventory"], command[2])
                             if item2: #if in player inv
@@ -252,7 +255,10 @@ def game_run(game_info):
                                         player["inventory"][command[2]]["tags"]["locked"] = 1
                                     used = True
                                 else:
-                                    print("There's no reaction when you use your {0} on your {1}".format(command[1],command[2]))
+                                    if "usen't" in item["tags"] and command[2] in item["tags"]["usen't"]:
+                                        print(item["tags"]["usen't"][command[2]])
+                                    else:
+                                        print("There's no reaction when you use your {0} on your {1}.".format(command[1],command[2]))
                             else:# item2 not found
                                 print("You can't find a {0} to use your {1} on".format(command[2],command[1]))
                 else: # check in room        
@@ -273,7 +279,10 @@ def game_run(game_info):
                                         game["pages"][page]["props"][command[2]]["tags"]["locked"] = 1
                                     used = True
                                 else:
-                                    print("There's no reaction when you try to use the {0} on the area's {1}".format(command[1],command[2]))
+                                    if "usen't" in item["tags"] and command[2] in item["tags"]["usen't"]:
+                                        print(item["tags"]["usen't"][command[2]])
+                                    else:
+                                        print("There's no reaction when you try to use the {0} on the {1}".format(command[1],command[2]))
                             else: # either the player has the receiving item or it doesn't exist
                                 item2 = depth_search(player["inventory"], command[2])
                                 if item2: # if the player has the receiving item
@@ -287,7 +296,10 @@ def game_run(game_info):
                                             player["inventory"][command[2]]["tags"]["locked"] = 1
                                         used = True
                                     else:
-                                        print("There's no reaction when you use the {0} here on your {1}".format(command[1],command[2]))
+                                        if "usen't" in item["tags"] and command[2] in item["tags"]["usen't"]:
+                                            print(item["tags"]["usen't"][command[2]])
+                                        else:
+                                            print("There's no reaction when you use the {0} on your {1}".format(command[1],command[2]))
                                 else:
                                     print("You can't find a {0} to use the {1} on".format(command[2],command[1]))
                     else: # item1 not found 

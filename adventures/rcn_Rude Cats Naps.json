@@ -36,15 +36,17 @@
                     "loft":"upstairs",
                     "upstairs":"upstairs"
                  }},
-        "hallway":{"description":["hallway desu. ",{}],
-                 "props":{
-                     },
-                    "exits":{"living":"living",
-                        "livingroom":"living",
-                        "bed":"bedroom",
-                        "bedroom":"bedroom",
-                        "kitchen":"kitchen"
-                     }},
+        "hallway":{"description":["You're in the hallway. There are a few photos framed on the walls, but you've been meaning to put up a few more from the hike you went on earlier. The hall has exits into your bedroom, the kitchen, the laundry room, and the living room.",{}],
+			"props":{
+				 },
+			"exits":{"living":"living",
+				"livingroom":"living",
+				"bed":"bedroom",
+				"bedroom":"bedroom",
+				"kitchen":"kitchen",
+				"laundry":"laundry",
+				"laundryroom":"laundry"
+			 }},
         "bedroom":{"description":["WELCOME MESSAGE",{}],
             "props":{
                 "bed":{"description":["TEXT{cat}",{"cat":[["",""],["",""]]}],"tags":{}}
@@ -53,9 +55,9 @@
 				"hall":"hallway",
 				"hallway":"hallway"
 			}},
-        "laundry":{"description":["WELCOME MESSAGE",{}],
+        "laundry":{"description":["You're in the laundry room. It's mostly taken up by the clothes washing machine, but you have some shelves for storage{treat}.",{"treat":[[" where you keep the cat treat bag. Maybe the cat will scoot over for one of those",""],["",""]]}],
             "props":{
-                "treat":{"description":["TEXT{treat}",{"treat":[["",""],["",""]]}],"tags":{}}
+                "treat":{"description":["Cat treats. They're small biscuits with a bit of a fishy smell.{treat}",{"treat":[[" The cat might take some in exchange for her resting spot.",""],[" The cat might move if you use these on her.",""]]}],"tags":{"takeable":1,"usen't":{"cat":"Pipsi sniffed them, but doesn't seem to want these treats. It might be time for the supertreat in the closet of the storage room upstairs."}}}
             },
             "exits":{
                 "hall":"hallway",
