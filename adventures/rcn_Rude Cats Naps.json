@@ -21,8 +21,8 @@
                      }},
         "living":{"description":["The cozy living room in your home. Your decorations are prominent on the shelves and your favorite entertainment adorns a display on the wall.{recliner} There's a hallway to the kitchen and bedroom, as well as a staircase to the upper level loft.",{"recliner":[[" Your fluffy recliner beckons from the corner, but your cat has occupied it entirely.",""],["",""]]}],
                 "props":{
-                    "recliner":{"description":["The plush recliner you got just last month. It has an incredible ability to swallow you in its embrace. {cat}",{"cat":[["Your cat Pipsi has rolled over to eat the supertreat and there's now enough room for you to set yourself down as well.","Your cat Pipsi is splayed out comfortably. No way you'll kick her off; looks like no recliner for now."],["",""]]}],"tags":{}},
-                    "cat":{"description":["Your tuxedo cat you named Pipsi. She found you a few years ago and has been a great companion in your cold house.{cat}",{"cat":[[" She has rolled over to eat the supertreat and there's now enough room for you to set yourself down as well."," She's currently taking up all of the space on the recliner and looks too adorable for you to squeeze in there."],["",""]]}],"tags":{"locked":1,"lock":"supertreat"}}
+                    "recliner":{"description":["The plush recliner you got just last month. It has an incredible ability to swallow you in its embrace. {cat}",{"cat":[["Your cat Pipsi has rolled over to eat the supertreat and there's now enough room for you to set yourself down as well.","Your cat Pipsi is splayed out comfortably. No way you'll just kick her off; looks like no recliner for now."],["",""]]}],"tags":{}},
+                    "cat":{"description":["Your tuxedo cat you named Pipsi. She found you a few years ago and has been a great companion in your cold house.{cat}{treat}{supertreat}",{"cat":[[" She has rolled over to eat the supertreat and there's now enough room for you to set yourself down as well."," She's currently taking up all of the space on the recliner and looks too adorable for you to squeeze in there."],["",""]],"treat":[["",""],[" Pipsi has cracked open her eyes a tiny bit to check on the treat you have.",""]],"supertreat":[["",""],[" She becomes fully interested when she smells the supertreat."," She recognizes the supertreat container and seems interested."]]}],"tags":{"locked":1,"lock":"supertreat"}}
                  },
                 "exits":{
                     "door":"start",
@@ -47,12 +47,14 @@
 				"laundry":"laundry",
 				"laundryroom":"laundry"
 			 }},
-        "bedroom":{"description":["WELCOME MESSAGE",{}],
-            "props":{
-                "bed":{"description":["TEXT{cat}",{"cat":[["",""],["",""]]}],"tags":{}}
+		"bedroom":{"description":["WELCOME MESSAGE",{}],
+			"props":{
+				"bed":{"description":["TEXT{cat}",{"cat":[["",""],["",""]]}],"tags":{}},
+				"cat":{"description":["TEXT{cat}",{"cat":[["",""],["",""]]}],"tags":{}}
 			},
 			"exits":{
 				"hall":"hallway",
+				"out":"hallway",
 				"hallway":"hallway"
 			}},
         "laundry":{"description":["You're in the laundry room. It's mostly taken up by the clothes washing machine, but you have some shelves for storage{treat}.",{"treat":[[" where you keep the cat treat bag. Maybe the cat will scoot over for one of those",""],["",""]]}],
@@ -61,6 +63,7 @@
             },
             "exits":{
                 "hall":"hallway",
+                "out":"hallway",
                 "hallway":"hallway"
             }},
         "kitchen":{"description":["WELCOME MESSAGE",{}],
