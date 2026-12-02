@@ -11,7 +11,7 @@
              "props":{
                  "lock":{"description":["Home security.{lock}{key}",{"lock":[[" It's unlocked."," It's locked."],["",""]],"key":[[" You always keep the key under the rug.",""],[" You have the key for it.",""]]}],"tags":{"locked":1,"lock":"frontlock"}},
                  "door":{"description":["A beautiful green door. You painted it last summer.{lock}",{"lock":[[" It's unlocked."," It's locked."],["",""]]}],"tags":{}},
-                 "key":{"description":["The key to your front door.{lock}",{"lock":[[" You can re-engage the lock again if you want, but think of the recliner!"," Use it on the lock for entry."],["",""]]}],"tags":{"takeable":1,"key":"frontlock","use":{"lock":["You twist the key in the lock and it clicks.",""]},"usen't":{"door":["The key doesn't do anything to the door. It's the lock you want.",""]}}},
+                 "key":{"description":["The key to your front door.{lock}",{"lock":[[" You can re-engage the lock again if you want, but think of the recliner!"," Use it on the lock for entry."],["",""]]}],"tags":{"takeable":1,"key":"frontlock","use":{"lock":[["You twist the key in the lock and it clicks open.",""],["You twist the key in the lock and it clicks closed.",""]]},"usen't":{"door":[["The key doesn't do anything to the door. It's the lock you want.",""],["",""]]}}},
                  "rug":{"description":["Your front rug.{key}",{"key":[[" The front door key is under it.",""],[" Usually where you keep your key.",""]]}],"tags":{}}
                  },
              "exits":{
@@ -60,7 +60,7 @@
 			}},
         "laundry":{"description":["You're in the laundry room. It's mostly taken up by the clothes washing machine, but you have some shelves for storage{treat}.",{"treat":[[" where you keep the cat treat bag. Maybe the cat will scoot over for one of those",""],["",""]]}],
             "props":{
-                "treat":{"description":["Cat treats. They're small biscuits with a bit of a fishy smell.{treat}",{"treat":[[" The cat might take some in exchange for her resting spot.",""],[" The cat might move if you use these on her.",""]]}],"tags":{"takeable":1,"usen't":{"cat":["Pipsi sniffs the treat and gobbles it down, but then settles back more firmly. It might be time to use the supertreat in the closet of the storage room upstairs.","delete"],"sink":["You don't want to wash the treat down the drain.",""]}}}
+                "treat":{"description":["Cat treats. They're small biscuits with a bit of a fishy smell.{treat}",{"treat":[[" The cat might take some in exchange for her resting spot.",""],[" The cat might move if you use these on her.",""]]}],"tags":{"takeable":1,"usen't":{"cat":[["Pipsi gladly eats the extra treat.","delete"],["Pipsi sniffs the treat and gobbles it down, but then settles back more firmly. It might be time to use the supertreat in the closet of the storage room upstairs.","delete"]],"sink":[["You don't want to wash the treat down the drain.",""],["",""]]}}}
             },
             "exits":{
                 "hall":"hallway",
@@ -69,7 +69,7 @@
             }},
         "kitchen":{"description":["You stand in your beautiful kitchen. You had a friend paint a huge sunflower directly on your wall and it goes well with your green cupboards.{sink}",{"sink":[[" The large sink dominates your counterspace.",""],["",""]]}],
             "props":{
-                "sink":{"description":["The stainless steel sink the previous owners installed. It's wide and deep, which makes cleaning dishes easy.{supertreat}",{"supertreat":[["",""],[""," You can use the sink to rehydrate the supertreat. Pipsi would go wild for it after that."]]}],"tags":{"key":"water","use":{"supertreat":["You pour some water into the supertreat and mix it up. It's ready to serve.",""]},"usen't":{"treat":["If you make the treat all soggy it will just wash away.",""]}}}
+                "sink":{"description":["The stainless steel sink the previous owners installed. It's wide and deep, which makes cleaning dishes easy.{supertreat}",{"supertreat":[["",""],[""," You can use the sink to rehydrate the supertreat. Pipsi would go wild for it after that."]]}],"tags":{"key":"water","use":{"supertreat":[["You pour some water into the supertreat and mix it up. It's ready to serve.",""],["You squeeze out the water from the supertreat.",""]]},"usen't":{"treat":[["If you make the treat all soggy it will just wash away.",""],["",""]]}}}
 			},
 			"exits":{
 				"hall":"hallway",
@@ -103,7 +103,7 @@
                 }},
         "closet":{"description":["There's still enough space in this closet to close the door, but only if you keep it clean.{supertreat}",{"supertreat":[[""," You have one supertreat left here. It's likely to get your cat's attention."],[" You should probably get some more supertreats soon. They're handy as rewards and bribes."," You should probably get some more supertreats soon. They're handy as rewards and bribes."]]}],
             "props":{
-                "supertreat":{"description":["Pipsi's ultimate desire: salmon-a-la-goop.{supertreat}",{"supertreat":[[""," This could be the thing to get her attention and make some space, but it will need some preparation."],[" It's ready to dig in. Pipsi will wild for it."," Requires rehydration into a fishy paste."]]}],"tags":{"takeable":1, "locked":1, "lock":"water", "restricted":"hydrate","key":"supertreat","usen't":{"sink":["You attempt to use the supertreat on the sink, but it doesn't affect the sink at all. The sink just sits there.",""]},"use":{"cat":["Pipsi immediately hops up and paws toward the supertreat as you bring it closer. You place it down and she stuffs her face in with gusto.","delete"]}}}
+                "supertreat":{"description":["Pipsi's ultimate desire: salmon-a-la-goop.{supertreat}",{"supertreat":[[""," This could be the thing to get her attention and make some space, but it will need some preparation."],[" It's ready to dig in. Pipsi will wild for it."," Requires rehydration into a fishy paste."]]}],"tags":{"takeable":1, "locked":1, "lock":"water", "restricted":"hydrate","key":"supertreat","usen't":{"sink":[["You attempt to use the supertreat on the sink, but it doesn't affect the sink at all. The sink just sits there.",""],["",""]]},"use":{"cat":[["Pipsi immediately hops up and paws toward the supertreat as you bring it closer. You place it down and she stuffs her face in with gusto.","delete"],["",""]]}}}
                 },
                 "exits":{
                     "out":"storage",

@@ -142,15 +142,15 @@ def game_load(game_info):
         pass
     return game, player, page
 
-def use_consequence(game, player, page, item, position, success, c1, c2):
+def use_consequence(game, player, page, item, position, success, c1, c2, locked=0):
     if success:
         tag = "use"
     else: # not success
         tag = "usen't"
     if c2 in item["tags"][tag]:
         if type(item["tags"][tag][c2]) is list and len(item["tags"][tag][c2])>=2:
-            print(item["tags"][tag][c2][0])
-            if item["tags"][tag][c2][1] == "delete":
+            print(item["tags"][tag][c2][locked][0])
+            if item["tags"][tag][c2][locked][1] == "delete":
                 if position == "inventory":
                     depth_search_pop(player["inventory"], c1)
                 else: # position is game
@@ -169,17 +169,22 @@ def use(game, player, page, c1, c2):
                 if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if lock-and-key combo match, change "locked" status
                     # inv to room
                     if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
-                        game["pages"][page]["props"][c2]["tags"]["locked"] = 0
+                        locked = 0
                     else: # else unlocked
-                        game["pages"][page]["props"][c2]["tags"]["locked"] = 1
+                        locked = 1
+                    game["pages"][page]["props"][c2]["tags"]["locked"] = locked
                     if "use" in item["tags"] and c2 in item["tags"]["use"]:
-                        use_consequence(game, player, page, item, "inventory", True, c1, c2)
+                        use_consequence(game, player, page, item, "inventory", True, c1, c2, locked)
                     else:
                         print("It worked!")
                         look(game, page, player, ["look",c2])
                 else:
                     if "usen't" in item["tags"] and c2 in item["tags"]["usen't"]:
-                        use_consequence(game, player, page, item, "inventory", False, c1, c2)
+                        if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
+                            locked = 1
+                        else:
+                            locked = 0
+                        use_consequence(game, player, page, item, "inventory", False, c1, c2, locked)
                     else:
                         print("There's no reaction when you use your {0} on the {1}.".format(c1,c2))
             else: # either the player has the receiving item or it doesn't exist
@@ -187,20 +192,23 @@ def use(game, player, page, c1, c2):
                 if item2: #if in player inv
                     if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if lock-and-key combo match, change "locked" status
                         # inv to inv
-                        if "locked" not in item2["tags"]:
-                            item2["tags"]["locked"] = 0
-                        if item2["tags"]["locked"]:
-                            player["inventory"][c2]["tags"]["locked"] = 0
+                        if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
+                            locked = 0
                         else:
-                            player["inventory"][c2]["tags"]["locked"] = 1
+                            locked = 1
+                        player["inventory"][c2]["tags"]["locked"] = locked
                         if "use" in item["tags"] and c2 in item["tags"]["use"]:
-                            use_consequence(game, player, page, item, "inventory", True, c1, c2)
+                            use_consequence(game, player, page, item, "inventory", True, c1, c2, locked)
                         else:
                             print("It worked!")
                             look(game, page, player, ["look",c2])
                     else:
                         if "usen't" in item["tags"] and c2 in item["tags"]["usen't"]:
-                            use_consequence(game, player, page, item, "inventory", False, c1, c2)
+                            if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
+                                locked = 1
+                            else:
+                                locked = 0
+                            use_consequence(game, player, page, item, "inventory", False, c1, c2, locked)
                         else:
                             print("There's no reaction when you use your {0} on your {1}.".format(c1,c2))
                 else:# item2 not found
@@ -215,20 +223,23 @@ def use(game, player, page, c1, c2):
                 if item2: # if the receiving prop is in the room
                     if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if lock-and-key combo match, change "locked" status
                         # room to room
-                        if "locked" not in item2["tags"]:
-                            item2["tags"]["locked"] = 0
-                        if item2["tags"]["locked"]: # if locked
-                            game["pages"][page]["props"][c2]["tags"]["locked"] = 0
+                        if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
+                            locked = 0
                         else: # else unlocked
-                            game["pages"][page]["props"][c2]["tags"]["locked"] = 1
+                            locked = 1
+                        game["pages"][page]["props"][c2]["tags"]["locked"] = locked
                         if "use" in item["tags"] and c2 in item["tags"]["use"]:
-                            use_consequence(game, player, page, item, "game", True, c1, c2)
+                            use_consequence(game, player, page, item, "game", True, c1, c2, locked)
                         else:
                             print("It worked!")
                             look(game, page, player, ["look",c2])
                     else:
                         if "usen't" in item["tags"] and c2 in item["tags"]["usen't"]:
-                            use_consequence(game, player, page, item, "game", False, c1, c2)
+                            if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
+                                locked = 1
+                            else:
+                                locked = 0
+                            use_consequence(game, player, page, item, "game", False, c1, c2, locked)
                         else:
                             print("There's no reaction when you try to use the {0} on the {1}".format(c1,c2))
                 else: # either the player has the receiving item or it doesn't exist
@@ -236,20 +247,23 @@ def use(game, player, page, c1, c2):
                     if item2: # if the player has the receiving item
                         if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if applicable
                             # room to inv
-                            if "locked" not in item2["tags"]:
-                                item2["tags"]["locked"] = 0
-                            if item2["tags"]["locked"]:
-                                player["inventory"][c2]["tags"]["locked"] = 0
-                            else:
-                                player["inventory"][c2]["tags"]["locked"] = 1
+                            if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
+                                locked = 0
+                            else: # else unlocked
+                                locked = 1
+                            player["inventory"][c2]["tags"]["locked"] = locked
                             if "use" in item["tags"] and c2 in item["tags"]["use"]:
-                                use_consequence(game, player, page, item, "game", True, c1, c2)
+                                use_consequence(game, player, page, item, "game", True, c1, c2, locked)
                             else:
                                 print("It worked!")
                                 look(game, page, player, ["look",c2])
                         else:
                             if "usen't" in item["tags"] and c2 in item["tags"]["usen't"]:
-                                use_consequence(game, player, page, item, "game", False, c1, c2)
+                                if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
+                                    locked = 1
+                                else:
+                                    locked = 0
+                                use_consequence(game, player, page, item, "game", False, c1, c2, locked)
                             else:
                                 print("There's no reaction when you use the {0} on your {1}".format(c1,c2))
                     else:
