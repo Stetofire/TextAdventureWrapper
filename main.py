@@ -12,7 +12,7 @@ COMMANDS = [
     {"command":"move","description":"Moves the player. Useage: \"move [destination]\". (see also \"go\")"},
     #{"command":"put","description":"Places an item in something that can act as a container. Useage: \"put [item1] [item2]\""},
     {"command":"quit","description":"Exits the game (see also \"exit\")"},
-    {"command":"save","description":"Saves the game state"},
+    #{"command":"save","description":"Saves the game state"},
     {"command":"take","description":"Puts the item in your inventory. Useage: \"take [item]\""},
     {"command":"use","description":"Applies an item to another or something in a room. Items can be used without having them in your inventory. Order of application matters. Useage: \"use [item1] [item2]\""},
 ]
@@ -142,7 +142,7 @@ def game_load(game_info):
             # open file and load
             with open(game_info[0]) as f:
                 game = json.load(f)
-                print("TODO: implement game state loading in game_load()")
+                #print("TODO: implement game state loading in game_load()")
                 player = {"name":"player","inventory":{}}
                 page = "start"
                 #print("*** GAME LOAD loaded game: ",end="")
@@ -237,7 +237,7 @@ def use(game, player, page, c1, c2):
                             use_consequence(game, player, page, item, "inventory", False, c1, c2, locked)
                         else:
                             print("There's no reaction when you use your {0} on your {1}.".format(c1,c2))
-            else:# item2 not found
+            else:# item2 not found after item1 in inv
                 print("You can't find a {0} to use your {1} on".format(c2,c1))
     else: # check in room        
         item = depth_search(game["pages"][page]["props"], c1)
@@ -309,7 +309,7 @@ def use(game, player, page, c1, c2):
                                 use_consequence(game, player, page, item, "game", False, c1, c2, locked)
                             else:
                                 print("There's no reaction when you use the {0} on your {1}".format(c1,c2))
-                else:
+                else: #item2 not found after item1 in room
                     print("You can't find a {0} to use the {1} on".format(c2,c1))
         else: # item1 not found 
             print("You can't find a {0}".format(c1))
@@ -338,9 +338,9 @@ def game_run(game_info):
             print(player)
             print("*** DEBUG     entire page: ",end="")
             print(game["pages"][page])
-        elif (command[0] == "save"):        # SAVE
-            if (game_save(player)):
-                pass#print("Saved!")
+#        elif (command[0] == "save"):        # SAVE
+#            if (game_save(player)):
+#                pass   #print("Saved!")
         elif (command[0] == "go" or command[0] == "move"):      # MOVE
             if len(command) >= 2: # has a requested direction
                 destination = ""
@@ -386,7 +386,13 @@ def game_run(game_info):
                     else:
                         print("The {0} is not takeable".format(command[1]))
                 else:
-                    print("There's not a {0} here for you to take.".format(command[1]))
+                    foundItem = depth_search(player["inventory"], command[1])
+                    if foundItem:
+                        if "takeable" in foundItem["tags"] and foundItem["tags"]["takeable"]:
+                            player["inventory"][command[1]] = depth_search_pop(player["inventory"], command[1])
+                            print("You take the {0}. \"{1}\"".format(command[1],describe(game, page, player, player["inventory"][command[1]])))
+                    else:
+                        print("There's not a {0} here for you to take.".format(command[1]))
             else:
                 print("Invalid argument. Useage: \"take [item]\"")
         elif (command[0] == "use"):        # USE    Applies one item to another and swaps the "locked" tag. Order matters and if the applying item is restricted it must be unlocked to use.

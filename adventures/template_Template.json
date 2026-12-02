@@ -18,7 +18,10 @@
 						"lock":"keyname2",
 						"locked":0,
 						"use":{
-							"item2":[["unlocked now",""],["locked now",""]]
+							"item2":[["unlocked item2 now",""],["locked item2 now",""]]
+						},
+						"usen't":{
+							"item":[["item no work on item (unlocked still)",""],["item no work on item (locked still)",""]]
 						}
 					},
 					"contents": {
@@ -33,6 +36,9 @@
 								"key":"keyname2",
 								"lock":"keyname",
 								"locked":1,
+								"use":{
+									"item":[["unlocked item",""],["locked item",""]]
+								},
 								"restricted":"use item on"
 							},
 							"contents":{
@@ -45,7 +51,7 @@
 									"tags":{
 										"takeable":1,
 										"key":"keyname",
-										"usen't":{
+										"use":{
 											"item2":[["unlocked item2","delete"],["locked item2","delete"]]
 										}
 									}
