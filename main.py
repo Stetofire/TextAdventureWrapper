@@ -161,11 +161,18 @@ def use(game, player, page, c1, c2):
     # if use is applicable (inv to room, inv to inv, room to room, room to inv)
     item = depth_search(player["inventory"], c1)
     if item:   # if the player has the applying item
-        if "locked" in item["tags"] and item["tags"]["locked"] and "restricted" in item["tags"] and item["tags"]["restricted"]: # is locked and restricted
-            print("Your {0} doesn't work unless you {1} it first".format(c1,item["tags"]["restricted"]))
-        else: # is unlocked or unrestricted
-            item2 = depth_search(game["pages"][page]["props"], c2)
-            if item2: # if the receiving prop is in the room
+        item2 = depth_search(game["pages"][page]["props"], c2)
+        if item2: # if the receiving prop is in the room
+            if "locked" in item["tags"] and item["tags"]["locked"] and "restricted" in item["tags"] and item["tags"]["restricted"]: # is locked and restricted
+                if "usen't" in item["tags"] and c2 in item["tags"]["usen't"]:
+                    if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
+                        locked = 1
+                    else:
+                        locked = 0
+                    use_consequence(game, player, page, item, "inventory", False, c1, c2, locked)
+                else:
+                    print("Your {0} doesn't work unless you {1} it first".format(c1,item["tags"]["restricted"]))
+            else: # is unlocked or unrestricted
                 if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if lock-and-key combo match, change "locked" status
                     # inv to room
                     if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
@@ -187,9 +194,19 @@ def use(game, player, page, c1, c2):
                         use_consequence(game, player, page, item, "inventory", False, c1, c2, locked)
                     else:
                         print("There's no reaction when you use your {0} on the {1}.".format(c1,c2))
-            else: # either the player has the receiving item or it doesn't exist
-                item2 = depth_search(player["inventory"], c2)
-                if item2: #if in player inv
+        else: # either the player has the receiving item or it doesn't exist
+            item2 = depth_search(player["inventory"], c2)
+            if item2: #if in player inv
+                if "locked" in item["tags"] and item["tags"]["locked"] and "restricted" in item["tags"] and item["tags"]["restricted"]: # is locked and restricted
+                    if "usen't" in item["tags"] and c2 in item["tags"]["usen't"]:
+                        if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
+                            locked = 1
+                        else:
+                            locked = 0
+                        use_consequence(game, player, page, item, "inventory", False, c1, c2, locked)
+                    else:
+                        print("Your {0} doesn't work unless you {1} it first".format(c1,item["tags"]["restricted"]))
+                else: # is unlocked or unrestricted
                     if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if lock-and-key combo match, change "locked" status
                         # inv to inv
                         if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
@@ -211,16 +228,23 @@ def use(game, player, page, c1, c2):
                             use_consequence(game, player, page, item, "inventory", False, c1, c2, locked)
                         else:
                             print("There's no reaction when you use your {0} on your {1}.".format(c1,c2))
-                else:# item2 not found
-                    print("You can't find a {0} to use your {1} on".format(c2,c1))
+            else:# item2 not found
+                print("You can't find a {0} to use your {1} on".format(c2,c1))
     else: # check in room        
         item = depth_search(game["pages"][page]["props"], c1)
         if item: # if the applying prop is in the room
-            if "locked" in item["tags"] and item["tags"]["locked"] and "restricted" in item["tags"] and item["tags"]["restricted"]: # is locked and restricted
-                print("The {0} doesn't work unless you {1} it first".format(c1,item["tags"]["restricted"]))
-            else: # is unlocked or unrestricted
-                item2 = depth_search(game["pages"][page]["props"], c2)
-                if item2: # if the receiving prop is in the room
+            item2 = depth_search(game["pages"][page]["props"], c2)
+            if item2: # if the receiving prop is in the room
+                if "locked" in item["tags"] and item["tags"]["locked"] and "restricted" in item["tags"] and item["tags"]["restricted"]: # is locked and restricted
+                    if "usen't" in item["tags"] and c2 in item["tags"]["usen't"]:
+                        if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
+                            locked = 1
+                        else:
+                            locked = 0
+                        use_consequence(game, player, page, item, "game", False, c1, c2, locked)
+                    else:
+                        print("The {0} doesn't work unless you {1} it first".format(c1,item["tags"]["restricted"]))
+                else: # is unlocked or unrestricted
                     if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if lock-and-key combo match, change "locked" status
                         # room to room
                         if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
@@ -242,9 +266,19 @@ def use(game, player, page, c1, c2):
                             use_consequence(game, player, page, item, "game", False, c1, c2, locked)
                         else:
                             print("There's no reaction when you try to use the {0} on the {1}".format(c1,c2))
-                else: # either the player has the receiving item or it doesn't exist
-                    item2 = depth_search(player["inventory"], c2)
-                    if item2: # if the player has the receiving item
+            else: # either the player has the receiving item or it doesn't exist
+                item2 = depth_search(player["inventory"], c2)
+                if item2: # if the player has the receiving item
+                    if "locked" in item["tags"] and item["tags"]["locked"] and "restricted" in item["tags"] and item["tags"]["restricted"]: # is locked and restricted
+                        if "usen't" in item["tags"] and c2 in item["tags"]["usen't"]:
+                            if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
+                                locked = 1
+                            else:
+                                locked = 0
+                            use_consequence(game, player, page, item, "game", False, c1, c2, locked)
+                        else:
+                            print("The {0} doesn't work unless you {1} it first".format(c1,item["tags"]["restricted"]))
+                    else: # is unlocked or unrestricted
                         if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if applicable
                             # room to inv
                             if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
@@ -266,8 +300,8 @@ def use(game, player, page, c1, c2):
                                 use_consequence(game, player, page, item, "game", False, c1, c2, locked)
                             else:
                                 print("There's no reaction when you use the {0} on your {1}".format(c1,c2))
-                    else:
-                        print("You can't find a {0} to use the {1} on".format(c2,c1))
+                else:
+                    print("You can't find a {0} to use the {1} on".format(c2,c1))
         else: # item1 not found 
             print("You can't find a {0}".format(c1))
 
