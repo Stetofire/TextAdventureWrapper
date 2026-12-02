@@ -1,5 +1,5 @@
 {   "title" : "rcn",
-    "description": "Rude Cats Naps: A sleepy adventure",
+    "description": "Rude Cats Naps: A sleepy adventure by Stetofire",
     "pages" : {
         "TEMPLATE":{"description":["WELCOME MESSAGE",{}],
             "props":{
@@ -11,7 +11,7 @@
              "props":{
                  "lock":{"description":["Home security.{lock}{key}",{"lock":[[" It's unlocked."," It's locked."],["",""]],"key":[[" You always keep the key under the rug.",""],[" You have the key for it.",""]]}],"tags":{"locked":1,"lock":"frontlock"}},
                  "door":{"description":["A beautiful green door. You painted it last summer.{lock}",{"lock":[[" It's unlocked."," It's locked."],["",""]]}],"tags":{}},
-                 "key":{"description":["The key to your front door.{lock}",{"lock":[[" You can engage the lock again if you want, but think of the recliner!"," Use it on the lock for entry."],["",""]]}],"tags":{"takeable":1,"key":"frontlock"}},
+                 "key":{"description":["The key to your front door.{lock}",{"lock":[[" You can re-engage the lock again if you want, but think of the recliner!"," Use it on the lock for entry."],["",""]]}],"tags":{"takeable":1,"key":"frontlock","use":{"lock":["You twist the key in the lock and it clicks.",""]},"usen't":{"door":["The key doesn't do anything to the door. It's the lock you want.",""]}}},
                  "rug":{"description":["Your front rug.{key}",{"key":[[" The front door key is under it.",""],[" Usually where you keep your key.",""]]}],"tags":{}}
                  },
              "exits":{
@@ -19,9 +19,9 @@
                  "door":["living",{"lock":{"locked":0}},"The door is locked."],
                  "house":["living",{"lock":{"locked":0}},"The door is locked."]
                      }},
-        "living":{"description":["The cozy living room in your home. Your decorations are prominent on the shelves and your favorite entertainment adorns a display on the wall.{recliner} There's a hallway to the kitchen and bedroom, as well as a staircase to the upper level loft.",{"recliner":[[" Your fluffy recliner beckons from the corner, but your cat has occupied it entirely.",""],["",""]]}],
+        "living":{"description":["It's nice to stand in the cozy living room in your home. Your decorations are prominent on the shelves and your favorite entertainment adorns a display on the wall.{recliner} There's a hallway to the kitchen and bedroom, as well as a staircase to the upper level loft that almost makes you fall asleep by thinking of climbing it.",{"recliner":[[" Your fluffy recliner beckons from the corner, but your cat has occupied it entirely.",""],["",""]]}],
                 "props":{
-                    "recliner":{"description":["The plush recliner you got just last month. It has an incredible ability to swallow you in its embrace. {cat}",{"cat":[["Your cat Pipsi has rolled over to eat the supertreat and there's now enough room for you to set yourself down as well.","Your cat Pipsi is splayed out comfortably. No way you'll just kick her off; looks like no recliner for now."],["",""]]}],"tags":{}},
+                    "recliner":{"description":["The plush recliner you got just last month. It has an incredible ability to swallow you in its embrace. {cat}",{"cat":[["Your cat Pipsi has rolled over to eat the supertreat and there's now enough room for you to sit yourself down as well.","Your cat Pipsi is splayed out comfortably. No way you'll just kick her off without a bribe; looks like no recliner for now unless you get her a treat."],["",""]]}],"tags":{}},
                     "cat":{"description":["Your tuxedo cat you named Pipsi. She found you a few years ago and has been a great companion in your cold house.{cat}{treat}{supertreat}",{"cat":[[" She has rolled over to eat the supertreat and there's now enough room for you to set yourself down as well."," She's currently taking up all of the space on the recliner and looks too adorable for you to squeeze in there."],["",""]],"treat":[["",""],[" Pipsi has cracked open her eyes a tiny bit to check on the treat you have.",""]],"supertreat":[["",""],[" She becomes fully interested when she smells the supertreat."," She recognizes the supertreat container and seems interested."]]}],"tags":{"locked":1,"lock":"supertreat"}}
                  },
                 "exits":{
@@ -47,34 +47,35 @@
 				"laundry":"laundry",
 				"laundryroom":"laundry"
 			 }},
-		"bedroom":{"description":["WELCOME MESSAGE",{}],
+		"bedroom":{"description":["The carpet in your bedroom is a deep blue. You got a set of ocean sheets for your bed to match the floor and that bed is looking mighty comfortable right now.{cat}",{"cat":[[" Pipsi has happily started munching on the supertreat leaving a wide margin on the bed you're free to fall onto."," Somehow your cat has also claimed the bed for herself and is napping in the direct center. You don't know how she got here so fast, but cats be doing cat things."],["",""]]}],
 			"props":{
-				"bed":{"description":["TEXT{cat}",{"cat":[["",""],["",""]]}],"tags":{}},
-				"cat":{"description":["TEXT{cat}",{"cat":[["",""],["",""]]}],"tags":{}}
+				"bed":{"description":["Your bed with the ocean sheets. You keep it made{cat}.",{"cat":[[" but Pipsi has messed it all up in her haste to get the supertreat"," even though Pipsi tends to mess it up"],["",""]]}],"tags":{}},
+				"cat":{"description":["Your tuxedo cat you named Pipsi. She found you a few years ago and has been a great companion in your cold house.{cat}{treat}{supertreat}",{"cat":[[" She has bounded over to eat the supertreat and you don't feel bad at all in laying down now."," She is curled up tightly in the exact middle of the sheets and might be grumpy if you move her."],["",""]],"treat":[["",""],[" Pipsi has cracked open her eyes a tiny bit to check on the treat you have.",""]],"supertreat":[["",""],[" She becomes fully interested when she smells the supertreat."," She recognizes the supertreat container and seems interested."]]}],"tags":{"locked":1,"lock":"supertreat"}}
 			},
 			"exits":{
 				"hall":"hallway",
 				"out":"hallway",
+				"bed":["rest",{"cat":{"locked":0}},"Your cat is comfortable on the bedspread. If you disturb her, she gets grumpy."],
 				"hallway":"hallway"
 			}},
         "laundry":{"description":["You're in the laundry room. It's mostly taken up by the clothes washing machine, but you have some shelves for storage{treat}.",{"treat":[[" where you keep the cat treat bag. Maybe the cat will scoot over for one of those",""],["",""]]}],
             "props":{
-                "treat":{"description":["Cat treats. They're small biscuits with a bit of a fishy smell.{treat}",{"treat":[[" The cat might take some in exchange for her resting spot.",""],[" The cat might move if you use these on her.",""]]}],"tags":{"takeable":1,"usen't":{"cat":"Pipsi sniffed them, but doesn't seem to want these treats. It might be time for the supertreat in the closet of the storage room upstairs."}}}
+                "treat":{"description":["Cat treats. They're small biscuits with a bit of a fishy smell.{treat}",{"treat":[[" The cat might take some in exchange for her resting spot.",""],[" The cat might move if you use these on her.",""]]}],"tags":{"takeable":1,"usen't":{"cat":["Pipsi sniffs the treat and gobbles it down, but then settles back more firmly. It might be time to use the supertreat in the closet of the storage room upstairs.","delete"],"sink":["You don't want to wash the treat down the drain.",""]}}}
             },
             "exits":{
                 "hall":"hallway",
                 "out":"hallway",
                 "hallway":"hallway"
             }},
-        "kitchen":{"description":["WELCOME MESSAGE",{}],
+        "kitchen":{"description":["You stand in your beautiful kitchen. You had a friend paint a huge sunflower directly on your wall and it goes well with your green cupboards.{sink}",{"sink":[[" The large sink dominates your counterspace.",""],["",""]]}],
             "props":{
-                "sink":{"description":["The stainless steel sink the previous owners installed. It's wide and deep, which makes cleaning dishes easy.{supertreat}",{"supertreat":[["",""],[""," You can use the sink to rehydrate the supertreat. Pipsi would go wild for it after that."]]}],"tags":{"key":"water"}}
+                "sink":{"description":["The stainless steel sink the previous owners installed. It's wide and deep, which makes cleaning dishes easy.{supertreat}",{"supertreat":[["",""],[""," You can use the sink to rehydrate the supertreat. Pipsi would go wild for it after that."]]}],"tags":{"key":"water","use":{"supertreat":["You pour some water into the supertreat and mix it up. It's ready to serve.",""]},"usen't":{"treat":["If you make the treat all soggy it will just wash away.",""]}}}
 			},
 			"exits":{
 				"hall":"hallway",
 				"hallway":"hallway"
 			}},
-        "upstairs":{"description":["The loft. It's a nice place to hang out and look down upon the peasants in the living room below.{cot}{cat}",{"cot":[[" You have a nice cot up here for those relaxing times.",""],["",""]], "cat":[[" Pipsi has moved over to make room for you."," Inexplicably, Pipsi is also resting here and taking up the whole thing."],["",""]]}],
+        "upstairs":{"description":["The loft is a nice place to hang out and look down upon the peasants in the living room below.{cot}{cat} There's also an extra bedroom up here that you call storage; all of your Christmas supplies are boxed in there.",{"cot":[[" You have a nice cot up here for those relaxing times.",""],["",""]], "cat":[[" Pipsi has moved over to make room for you."," Inexplicably, Pipsi is also resting here and taking up the whole thing."],["",""]]}],
             "props":{
                 "cot":{"description":["A camping cot you keep set up here. It's surprisingly comfortable and would make for a nice place to rest{cat}.",{"cat":[[". Pipsi has started munching on the supertreat, giving you an opening to lay next to her"," if your cat wasn't curled up directly in the center. You could sit next to her, but the cot is only comfortable enough for real rest if you're laying on it"],["",""]]}],"tags":{}},
 				"cat":{"description":["Your tuxedo cat you named Pipsi. She found you a few years ago and has been a great companion in your cold house.{cat}",{"cat":[[" She has stood up to munch on the supertreat, so there's now enough room to lay down."," Somehow, Pipsi has taken this resting spot as well. She'll need to be bribed."],["",""]]}],"tags":{"locked":1,"lock":"supertreat"}}
@@ -87,17 +88,22 @@
                 "storageroom":"storage",
                 "cot":["rest",{"cat":{"locked":0}},"Your cat is taking up the cot so there's no useable space left. There's not enough room for you both."]
             }},
-        "storage":{"description":["WELCOME MESSAGE",{}],
+        "storage":{"description":["You rummage around in the storage room. There's{decorations}{clothes}{blankets}.",{"decorations":[[" a bunch of Christmas decorations on top of",""],["",""]],"clothes":[[" some old clothes and",""],["",""]],"blankets":[[" a ton of extra blankets here",""],["",""]]}],
             "props":{
+					"decorations":{"description":["A bunch of Christmas decorations. You do have them nicely labelled and sorted, but there sure are a lot.",{}],"tags":{}},
+					"clothes":{"description":["A pile of old clothes. You should probably donate these.",{}],"tags":{}},
+					"blankets":{"description":["There's a ton of blankets in here that you've collected over the years. Blankets are always nice to have, so you've gradually accumulated more and more.",{}],"tags":{}},
+					"closet":{"description":["The spacious closet of the storage room housing some extra items.{treat}",{"treat":[["",""],[" You should have a supertreat inside.",""]]}],"tags":{}}
                 },
                 "exits":{
                     "out":"upstairs",
                     "upstairs":"upstairs",
+                    "loft":"upstairs",
                     "closet":"closet"
                 }},
-        "closet":{"description":["WELCOME MESSAGE",{}],
+        "closet":{"description":["There's still enough space in this closet to close the door, but only if you keep it clean.{supertreat}",{"supertreat":[[""," You have one supertreat left here. It's likely to get your cat's attention."],[" You should probably get some more supertreats soon. They're handy as rewards and bribes."," You should probably get some more supertreats soon. They're handy as rewards and bribes."]]}],
             "props":{
-                "supertreat":{"description":["Pipsi's ultimate desire: salmon-a-la-goop.{supertreat} ",{"supertreat":[[""," This could be the thing to get her attention and make some space, but it will need some preparation."],[" It's ready to dig in. Pipsi is going to go wild for it."," Requires rehydration into a fishy paste."]]}],"tags":{"takeable":1, "locked":1, "lock":"water", "restricted":"hydrate","key":"supertreat"}}
+                "supertreat":{"description":["Pipsi's ultimate desire: salmon-a-la-goop.{supertreat}",{"supertreat":[[""," This could be the thing to get her attention and make some space, but it will need some preparation."],[" It's ready to dig in. Pipsi will wild for it."," Requires rehydration into a fishy paste."]]}],"tags":{"takeable":1, "locked":1, "lock":"water", "restricted":"hydrate","key":"supertreat","usen't":{"sink":["You attempt to use the supertreat on the sink, but it doesn't affect the sink at all. The sink just sits there.",""]},"use":{"cat":["Pipsi immediately hops up and paws toward the supertreat as you bring it closer. You place it down and she stuffs her face in with gusto.","delete"]}}}
                 },
                 "exits":{
                     "out":"storage",

@@ -19,7 +19,7 @@ COMMANDS = [
 
 # ~~~~~~~~ Declaration of Functions ~~~~~~~~
 
-def look(game, page, player, command): # Looks generally. "command" is a List of the player's entered text
+def look(game, page, player, command=["look"]): # Looks generally. "command" is a List of the player's entered text
     if len(command)>1:  # the player wants to examine an item in their inventory or a prop in the room
         # describe item in inventory
         if command[1] in player["inventory"]:
@@ -90,7 +90,7 @@ def depth_search(items, target):   # items is a dictionary of objects but target
                 return depth_search(items[c]["contents"], target)
     else:
         return {}
-def depth_search_pop(items, target):   # item is a dictionary of objects but target is just the id of the item being searched for. Returns *and pops* item in question else returns an empty item.
+def depth_search_pop(items, target):   # "items" is a dictionary of objects but target is just the id of the item being searched for. Returns *and pops* item in question else returns an empty item.
     for c in items:
         if c == target:
             return items.pop(c)
@@ -141,6 +141,121 @@ def game_load(game_info):
     except FileNotFoundError:
         pass
     return game, player, page
+
+def use_consequence(game, player, page, item, position, success, c1, c2):
+    if success:
+        tag = "use"
+    else: # not success
+        tag = "usen't"
+    if c2 in item["tags"][tag]:
+        if type(item["tags"][tag][c2]) is list and len(item["tags"][tag][c2])>=2:
+            print(item["tags"][tag][c2][0])
+            if item["tags"][tag][c2][1] == "delete":
+                if position == "inventory":
+                    depth_search_pop(player["inventory"], c1)
+                else: # position is game
+                    depth_search_pop(game["pages"][page]["props"], c1)
+    return
+
+def use(game, player, page, c1, c2):
+    # if use is applicable (inv to room, inv to inv, room to room, room to inv)
+    item = depth_search(player["inventory"], c1)
+    if item:   # if the player has the applying item
+        if "locked" in item["tags"] and item["tags"]["locked"] and "restricted" in item["tags"] and item["tags"]["restricted"]: # is locked and restricted
+            print("Your {0} doesn't work unless you {1} it first".format(c1,item["tags"]["restricted"]))
+        else: # is unlocked or unrestricted
+            item2 = depth_search(game["pages"][page]["props"], c2)
+            if item2: # if the receiving prop is in the room
+                if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if lock-and-key combo match, change "locked" status
+                    # inv to room
+                    if "locked" in item2["tags"] and item2["tags"]["locked"]: # if locked
+                        game["pages"][page]["props"][c2]["tags"]["locked"] = 0
+                    else: # else unlocked
+                        game["pages"][page]["props"][c2]["tags"]["locked"] = 1
+                    if "use" in item["tags"] and c2 in item["tags"]["use"]:
+                        use_consequence(game, player, page, item, "inventory", True, c1, c2)
+                    else:
+                        print("It worked!")
+                        look(game, page, player, ["look",c2])
+                else:
+                    if "usen't" in item["tags"] and c2 in item["tags"]["usen't"]:
+                        use_consequence(game, player, page, item, "inventory", False, c1, c2)
+                    else:
+                        print("There's no reaction when you use your {0} on the {1}.".format(c1,c2))
+            else: # either the player has the receiving item or it doesn't exist
+                item2 = depth_search(player["inventory"], c2)
+                if item2: #if in player inv
+                    if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if lock-and-key combo match, change "locked" status
+                        # inv to inv
+                        if "locked" not in item2["tags"]:
+                            item2["tags"]["locked"] = 0
+                        if item2["tags"]["locked"]:
+                            player["inventory"][c2]["tags"]["locked"] = 0
+                        else:
+                            player["inventory"][c2]["tags"]["locked"] = 1
+                        if "use" in item["tags"] and c2 in item["tags"]["use"]:
+                            use_consequence(game, player, page, item, "inventory", True, c1, c2)
+                        else:
+                            print("It worked!")
+                            look(game, page, player, ["look",c2])
+                    else:
+                        if "usen't" in item["tags"] and c2 in item["tags"]["usen't"]:
+                            use_consequence(game, player, page, item, "inventory", False, c1, c2)
+                        else:
+                            print("There's no reaction when you use your {0} on your {1}.".format(c1,c2))
+                else:# item2 not found
+                    print("You can't find a {0} to use your {1} on".format(c2,c1))
+    else: # check in room        
+        item = depth_search(game["pages"][page]["props"], c1)
+        if item: # if the applying prop is in the room
+            if "locked" in item["tags"] and item["tags"]["locked"] and "restricted" in item["tags"] and item["tags"]["restricted"]: # is locked and restricted
+                print("The {0} doesn't work unless you {1} it first".format(c1,item["tags"]["restricted"]))
+            else: # is unlocked or unrestricted
+                item2 = depth_search(game["pages"][page]["props"], c2)
+                if item2: # if the receiving prop is in the room
+                    if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if lock-and-key combo match, change "locked" status
+                        # room to room
+                        if "locked" not in item2["tags"]:
+                            item2["tags"]["locked"] = 0
+                        if item2["tags"]["locked"]: # if locked
+                            game["pages"][page]["props"][c2]["tags"]["locked"] = 0
+                        else: # else unlocked
+                            game["pages"][page]["props"][c2]["tags"]["locked"] = 1
+                        if "use" in item["tags"] and c2 in item["tags"]["use"]:
+                            use_consequence(game, player, page, item, "game", True, c1, c2)
+                        else:
+                            print("It worked!")
+                            look(game, page, player, ["look",c2])
+                    else:
+                        if "usen't" in item["tags"] and c2 in item["tags"]["usen't"]:
+                            use_consequence(game, player, page, item, "game", False, c1, c2)
+                        else:
+                            print("There's no reaction when you try to use the {0} on the {1}".format(c1,c2))
+                else: # either the player has the receiving item or it doesn't exist
+                    item2 = depth_search(player["inventory"], c2)
+                    if item2: # if the player has the receiving item
+                        if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if applicable
+                            # room to inv
+                            if "locked" not in item2["tags"]:
+                                item2["tags"]["locked"] = 0
+                            if item2["tags"]["locked"]:
+                                player["inventory"][c2]["tags"]["locked"] = 0
+                            else:
+                                player["inventory"][c2]["tags"]["locked"] = 1
+                            if "use" in item["tags"] and c2 in item["tags"]["use"]:
+                                use_consequence(game, player, page, item, "game", True, c1, c2)
+                            else:
+                                print("It worked!")
+                                look(game, page, player, ["look",c2])
+                        else:
+                            if "usen't" in item["tags"] and c2 in item["tags"]["usen't"]:
+                                use_consequence(game, player, page, item, "game", False, c1, c2)
+                            else:
+                                print("There's no reaction when you use the {0} on your {1}".format(c1,c2))
+                    else:
+                        print("You can't find a {0} to use the {1} on".format(c2,c1))
+        else: # item1 not found 
+            print("You can't find a {0}".format(c1))
 
 def game_save(player):
     print("Saved! (... he lied. (TODO))")
@@ -219,94 +334,7 @@ def game_run(game_info):
                 print("Invalid argument. Useage: \"take [item]\"")
         elif (command[0] == "use"):        # USE    Applies one item to another and swaps the "locked" tag. Order matters and if the applying item is restricted it must be unlocked to use.
             if len(command) >= 3:
-                # if use is applicable (inv to room, inv to inv, room to room, room to inv)
-                used = False
-                item = depth_search(player["inventory"], command[1])
-                if item:   # if the player has the applying item
-                    if "locked" in item["tags"] and item["tags"]["locked"] and "restricted" in item["tags"] and item["tags"]["restricted"]: # is locked and restricted
-                        print("Your {0} doesn't work unless you {1} it first".format(command[1],item["tags"]["restricted"]))
-                    else: # is unlocked or unrestricted
-                        item2 = depth_search(game["pages"][page]["props"], command[2])
-                        if item2: # if the receiving prop is in the room
-                            if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if lock-and-key combo match, change "locked" status
-                                if "locked" not in item2["tags"]:
-                                    item2["tags"]["locked"] = 0
-                                # inv to room
-                                if item2["tags"]["locked"]: # if locked
-                                    game["pages"][page]["props"][command[2]]["tags"]["locked"] = 0
-                                else: # else unlocked
-                                    game["pages"][page]["props"][command[2]]["tags"]["locked"] = 1
-                                used = True
-                            else:
-                                if "usen't" in item["tags"] and command[2] in item["tags"]["usen't"]:
-                                    print(item["tags"]["usen't"][command[2]])
-                                else:
-                                    print("There's no reaction when you use your {0} on the {1}.".format(command[1],command[2]))
-                        else: # either the player has the receiving item or it doesn't exist
-                            item2 = depth_search(player["inventory"], command[2])
-                            if item2: #if in player inv
-                                if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if lock-and-key combo match, change "locked" status
-                                    # inv to inv
-                                    if "locked" not in item2["tags"]:
-                                        item2["tags"]["locked"] = 0
-                                    if item2["tags"]["locked"]:
-                                        player["inventory"][command[2]]["tags"]["locked"] = 0
-                                    else:
-                                        player["inventory"][command[2]]["tags"]["locked"] = 1
-                                    used = True
-                                else:
-                                    if "usen't" in item["tags"] and command[2] in item["tags"]["usen't"]:
-                                        print(item["tags"]["usen't"][command[2]])
-                                    else:
-                                        print("There's no reaction when you use your {0} on your {1}.".format(command[1],command[2]))
-                            else:# item2 not found
-                                print("You can't find a {0} to use your {1} on".format(command[2],command[1]))
-                else: # check in room        
-                    item = depth_search(game["pages"][page]["props"], command[1])
-                    if item: # if the applying prop is in the room
-                        if "locked" in item["tags"] and item["tags"]["locked"] and "restricted" in item["tags"] and item["tags"]["restricted"]: # is locked and restricted
-                            print("The {0} doesn't work unless you {1} it first".format(command[1],item["tags"]["restricted"]))
-                        else: # is unlocked or unrestricted
-                            item2 = depth_search(game["pages"][page]["props"], command[2])
-                            if item2: # if the receiving prop is in the room
-                                if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if lock-and-key combo match, change "locked" status
-                                    # room to room
-                                    if "locked" not in item2["tags"]:
-                                        item2["tags"]["locked"] = 0
-                                    if item2["tags"]["locked"]: # if locked
-                                        game["pages"][page]["props"][command[2]]["tags"]["locked"] = 0
-                                    else: # else unlocked
-                                        game["pages"][page]["props"][command[2]]["tags"]["locked"] = 1
-                                    used = True
-                                else:
-                                    if "usen't" in item["tags"] and command[2] in item["tags"]["usen't"]:
-                                        print(item["tags"]["usen't"][command[2]])
-                                    else:
-                                        print("There's no reaction when you try to use the {0} on the {1}".format(command[1],command[2]))
-                            else: # either the player has the receiving item or it doesn't exist
-                                item2 = depth_search(player["inventory"], command[2])
-                                if item2: # if the player has the receiving item
-                                    if "key" in item["tags"] and "lock" in item2["tags"] and item["tags"]["key"] == item2["tags"]["lock"]: # if applicable
-                                        # room to inv
-                                        if "locked" not in item2["tags"]:
-                                            item2["tags"]["locked"] = 0
-                                        if item2["tags"]["locked"]:
-                                            player["inventory"][command[2]]["tags"]["locked"] = 0
-                                        else:
-                                            player["inventory"][command[2]]["tags"]["locked"] = 1
-                                        used = True
-                                    else:
-                                        if "usen't" in item["tags"] and command[2] in item["tags"]["usen't"]:
-                                            print(item["tags"]["usen't"][command[2]])
-                                        else:
-                                            print("There's no reaction when you use the {0} on your {1}".format(command[1],command[2]))
-                                else:
-                                    print("You can't find a {0} to use the {1} on".format(command[2],command[1]))
-                    else: # item1 not found 
-                        print("You can't find a {0}".format(command[1]))
-                if used:
-                    print("It worked!")
-                    look(game, page, player, ["look",command[2]])
+                use(game, player, page, command[1], command[2])
             else:
                 print("Invalid argument. Useage: \"use [item1] [item2]\"")
         elif (command[0] == "inventory" or command[0] == "inv"):        # INVENTORY
