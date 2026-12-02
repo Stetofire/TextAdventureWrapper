@@ -19,17 +19,45 @@ COMMANDS = [
 
 # ~~~~~~~~ Declaration of Functions ~~~~~~~~
 
+def depth_search(items, target):   # items is a dictionary of objects but target is just the id of the item being searched for. Returns item in question but leaves it there, otherwise returns an empty item
+    for c in items:
+        if c == target:
+            return items[c]
+        else:
+            if "contents" in items[c] and ("locked" not in items[c]["tags"] or ("locked" in items[c]["tags"] and not items[c]["tags"]["locked"])):
+                return depth_search(items[c]["contents"], target)
+    else:
+        return {}
+def depth_search_pop(items, target):   # "items" is a dictionary of objects but target is just the id of the item being searched for. Returns *and pops* item in question else returns an empty item.
+    for c in items:
+        if c == target:
+            return items.pop(c)
+        else:
+            if "contents" in items[c] and ("locked" not in items[c]["tags"] or ("locked" in items[c]["tags"] and not items[c]["tags"]["locked"])):
+                return depth_search_pop(items[c]["contents"], target)
+    else:
+        return {}
+def depth_search_put(items, target, tag, value):
+    for c in items:
+        if c == target:
+            items[c]["tags"][tag] = value
+        else:
+            if "contents" in items[c] and ("locked" not in items[c]["tags"] or ("locked" in items[c]["tags"] and not items[c]["tags"]["locked"])):
+                depth_search_put(items[c]["contents"], target, tag, value)
+
 def look(game, page, player, command=["look"]): # Looks generally. "command" is a List of the player's entered text
     if len(command)>1:  # the player wants to examine an item in their inventory or a prop in the room
         # describe item in inventory
-        if command[1] in player["inventory"]:
-            #TODO add depth search to inv and room Look
-            print("In your inventory you see this {0}: \"{1}\"".format(command[1],describe(game, page, player, player["inventory"][command[1]])))
+        item = depth_search(player["inventory"], command[1])
+        if item:
+            print("In your inventory you see this {0}: \"{1}\"".format(command[1],describe(game, page, player, item)))
         # describe prop in room
-        elif command[1] in game["pages"][page]["props"]:
-            print("You see a {0} here: \"{1}\"".format(command[1],describe(game, page, player, game["pages"][page]["props"][command[1]])))
         else:
-            print("You don't see a {0} around here.".format(command[1]))
+            item = depth_search(game["pages"][page]["props"], command[1])
+            if item:
+                print("You see a {0} here: \"{1}\"".format(command[1],describe(game, page, player, item)))
+            else:
+                print("You don't see a {0} around here.".format(command[1]))
     else:   # the player wants to examine the room itself
         print(describe(game, page, player))
         
@@ -80,25 +108,6 @@ def describe(game, page, player, item={}): #    Describes either an item or the 
                 applicable[d] = ""
         description = game["pages"][page]["description"][0].format_map(applicable)
     return description
-
-def depth_search(items, target):   # items is a dictionary of objects but target is just the id of the item being searched for. Returns item in question but leaves it there, otherwise returns an empty item
-    for c in items:
-        if c == target:
-            return items[c]
-        else:
-            if "contents" in items[c] and ("locked" not in items[c]["tags"] or ("locked" in items[c]["tags"] and not items[c]["tags"]["locked"])):
-                return depth_search(items[c]["contents"], target)
-    else:
-        return {}
-def depth_search_pop(items, target):   # "items" is a dictionary of objects but target is just the id of the item being searched for. Returns *and pops* item in question else returns an empty item.
-    for c in items:
-        if c == target:
-            return items.pop(c)
-        else:
-            if "contents" in items[c] and ("locked" not in items[c]["tags"] or ("locked" in items[c]["tags"] and not items[c]["tags"]["locked"])):
-                return depth_search_pop(items[c]["contents"], target)
-    else:
-        return {}
 
 def display_inventory(game, page, player, inv):
     description = ""
@@ -179,7 +188,7 @@ def use(game, player, page, c1, c2):
                         locked = 0
                     else: # else unlocked
                         locked = 1
-                    game["pages"][page]["props"][c2]["tags"]["locked"] = locked
+                    depth_search_put(game["pages"][page]["props"], c2, "locked", locked)
                     if "use" in item["tags"] and c2 in item["tags"]["use"]:
                         use_consequence(game, player, page, item, "inventory", True, c1, c2, locked)
                     else:
@@ -213,7 +222,7 @@ def use(game, player, page, c1, c2):
                             locked = 0
                         else:
                             locked = 1
-                        player["inventory"][c2]["tags"]["locked"] = locked
+                        depth_search_put(player["inventory"], c2, "locked", locked)
                         if "use" in item["tags"] and c2 in item["tags"]["use"]:
                             use_consequence(game, player, page, item, "inventory", True, c1, c2, locked)
                         else:
@@ -251,7 +260,7 @@ def use(game, player, page, c1, c2):
                             locked = 0
                         else: # else unlocked
                             locked = 1
-                        game["pages"][page]["props"][c2]["tags"]["locked"] = locked
+                        depth_search_put(game["pages"][page]["props"], c2, "locked", locked)
                         if "use" in item["tags"] and c2 in item["tags"]["use"]:
                             use_consequence(game, player, page, item, "game", True, c1, c2, locked)
                         else:
@@ -285,7 +294,7 @@ def use(game, player, page, c1, c2):
                                 locked = 0
                             else: # else unlocked
                                 locked = 1
-                            player["inventory"][c2]["tags"]["locked"] = locked
+                            depth_search_put(player["inventory"], c2, "locked", locked)
                             if "use" in item["tags"] and c2 in item["tags"]["use"]:
                                 use_consequence(game, player, page, item, "game", True, c1, c2, locked)
                             else:

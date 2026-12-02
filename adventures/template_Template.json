@@ -1,10 +1,69 @@
-{   "title" : "template",
-    "description": "Template",
-    "pages" : {
-        "START":{"description":["WELCOME MESSAGE",{}],
-                 "props":{
-                     },
-                 "exits":{
-                     }}
-    }
+{	"title":"template",
+	"description":"Template",
+	"pages":{
+		"start":{
+			"description":[
+				"WELCOME MESSAGE",{}
+			],
+			"props":{
+				"item":{
+					"description":[
+						"TEXT{item}",{
+							"item":[["room unl","room lock"],["inv unl","inv lock"]] 
+						}
+					],
+					"tags":{
+						"takeable":0,
+						"key":"keyname",
+						"lock":"keyname2",
+						"locked":0,
+						"use":{
+							"item2":[["unlocked now",""],["locked now",""]]
+						}
+					},
+					"contents": {
+						"item2":{
+							"description":[
+								"TEXT{item2}",{
+									"item2":[["room unl","room lock"],["inv unl","inv lock"]] 
+								}
+							],
+							"tags":{
+								"takeable":1,
+								"key":"keyname2",
+								"lock":"keyname",
+								"locked":1,
+								"restricted":"use item on"
+							},
+							"contents":{
+								"item3":{
+									"description":[
+										"Disappears on item2. {item3}",{
+											"item3":[["room unl","room lock"],["inv unl","inv lock"]] 
+										}
+									],
+									"tags":{
+										"takeable":1,
+										"key":"keyname",
+										"usen't":{
+											"item2":[["unlocked item2","delete"],["locked item2","delete"]]
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"exits":{
+			}
+		},
+		"extra":{
+			"description":[
+				"EXTRA MESSAGE",{}
+			],
+			"exits":{
+			}
+		}
+	}
 }
