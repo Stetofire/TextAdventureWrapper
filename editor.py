@@ -9,9 +9,9 @@ COMMANDS = [
 	#{"command":"add","description":"Generates a template for a page, exit, prop, or attribute. Useage: \"[a]dd [page|exit|prop|attr] [pageID|exitTYPE|propID|attrTYPE]\""},
 	#{"command":"edit","description":"Modifies attributes of a page or prop. Context dependent. If attribute does not exist, will show error message. Otherwise, will show existing value and launch smart editor. Useage: \"[e]dit [path.to.attribute]\""},
 	{"command":"exit","description":"Exits the editor (see also \"quit\")"},
-	#{"command":"go","description":"Moves the editing location. Used to delve into the pages or props to edit text and tags. Useage: \"go [page|prop|attr] [pageID|propID|attrTYPE]\". (see also \"og\" for inverse)"},
+	{"command":"go","description":"Moves the editing location. Used to delve into the pages or props to edit text and tags. Useage: \"go [page|prop|attr] [pageID|propID|attrTYPE]\". (see also \"og\" for inverse)"},
 	{"command":"help","description":"Displays all known commands or appropriate data types. Useage: \"help <attr|exit>\""},
-	#{"command":"list","description":"Displays all relevant data or types of data at current. Useage: \"list <pages|props>\""},
+	{"command":"list","description":"Displays either all relevant data or specified types of data at current editing location. Useage: \"list <pages|props>\""},
 	#{"command":"og","description":"Moves the editing location up a step (inverse of \"go\")."},
 	#{"command":"page","description":"Navigates to a page. Useage: \"page [pageID]\""},
 	#{"command":"remove","description":"Deletes a page, prop, or attribute. Will ask for confirmation. Useage: \"remove [pageID|propID|attrID]\""},
@@ -73,12 +73,61 @@ def list_pages(game):
 	for p in game["pages"]:
 		print(p)
 
-def navigate(game, position):
-	if not position:
-		return ["root", game]
+def snapshot(game, position):
+	locality = game
+	for p in position:
+		if p[0] == "page":
+			locality = locality["pages"][p[1]]
+		elif p[0] == "prop":
+			locality = locality["props"][p[1]]
+		elif p[0] == "attr":
+			if p[1] in locality:
+				locality = locality[p[1]]
+			elif p[1] in locality["tags"]:
+				locality = locality["tags"][p[1]]
+	return locality
+
+def navigate(game, position, locality, category, target):
+	if category == "page":
+		if target in game["pages"]:
+			position = [["page",target]]
+		else:
+			print("No page {0} found.".format(command[1]))
+	elif category == "prop":
+		if target in locality["props"]:
+			position.append(["prop",target])
+	elif category == "attr":
+		if target in locality:
+			position.append(["attr",target])
 	else:
-		print("TODO: BUILD NAVIGATION")
-		return ["root", game]
+		print("Invalid arguments. Useage: \"go <page|prop|attr> <pageID|propID|attrID>\"")
+	return position
+
+def list_everything(game, position, locality, command):
+	if len(command) >= 2:
+		if command[1] == "pages":
+			print("Pages in this adventure:")
+			for p in game["pages"]:
+				print("\t", end="")
+				print(p)
+		elif command[1] == "props":
+			if len(position) > 0:
+				print("Props in this page:")
+				for p in game["pages"][position[0][1]]["props"]:
+					print("\t", end="")
+					print(p)
+			else:
+				print("No props at root level.")
+		else:
+			print("Invalid arguments. Useage: \"list <pages|props>\"")
+	else:	# no arguments; list local attributes
+		loc = "(root)"
+		for p in position:
+			loc += "." + p[1]
+		print("Local attributes at {0}:".format(loc))
+		for a in locality:
+			print("\t", end="")
+			print(a)
 
 def game_edit(gamePath):
 	game = game_load(gamePath)
@@ -86,8 +135,8 @@ def game_edit(gamePath):
 		return 0
 	else:
 		print("Starting editor...\n")
-	position = []	# a list of indeces for finding the current editing location. Empty means root level
-	locality = navigate(game, position)	# a copy of the editing position used for quick data lookup. Changes are made to the original game variable instead
+	position = []	# a list of lists for finding the current editing location. Empty means root level. Each index has the form of ["type", "id"]
+	locality = snapshot(game, position)	# a copy of the editing position used for quick data lookup. Changes should be made to the original game variable instead
 	saved = True	# flag that gets turned to False when any changes are made and restored when saving
 	command = "list pages".split(" ")
 	while(True):
@@ -103,24 +152,14 @@ def game_edit(gamePath):
 			for c in COMMANDS:
 				print("\""+c["command"]+"\": "+c["description"])
 		elif command[0] == "list":
-			if len(command) >= 2:
-				if command[1] == "pages":
-					print("Pages in this adventure:")
-					for p in game["pages"]:
-						print(p)
-				elif command[1] == "props":
-					if len(position) > 0:
-						print("Props in this page:")
-						for p in game["pages"][position[0]]:
-							print(p)
-					else:
-						print("No props at root level.")
-				else:
-					print("Invalid arguments. Useage: \"list <pages|props>\"")
-			else:	# no arguments; list local attributes
-				print("Local attributes:")
-				for a in locality[1]:
-					print(a)
+			list_everything(game, position, locality, command)
+		elif command[0] == "go":
+			if len(command) < 3:
+				print("Invalid arguments. Useage: \"go <page|prop|attr> <pageID|propID|attrID>\"")
+			else:
+				position = navigate(game, position, locality, command[1], command[2])
+				locality = snapshot(game, position)
+				list_everything(game, position, locality, ["list"])
 		#elif command[0] == "":
 		else:
 			print("Unknown command. Type \"help\" for a list of commands.")
