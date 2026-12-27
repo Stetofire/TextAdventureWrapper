@@ -6,8 +6,8 @@ import json
 
 GAMES = []	# list of games, each as their own list: ["path/to/game", "gameID", "Description of game"]
 COMMANDS = [
-	#{"command":"add","description":"Generates a template for a page, exit, prop, or attribute. Useage: \"[a]dd [page|exit|prop|attr] [pageID|exitTYPE|propID|attrTYPE]\""},
-	#{"command":"edit","description":"Modifies attributes of a page or prop. Context dependent. If attribute does not exist, will show error message. Otherwise, will show existing value and launch smart editor. Useage: \"[e]dit [path.to.attribute]\""},
+	{"command":"add","description":"Generates a template for a page, exit, prop, or attribute. Useage: \"add [page|exit|prop|attr] [pageID|exitTYPE|propID|attrTYPE]\""},
+	#{"command":"edit","description":"Modifies attributes of a page or prop. Context dependent. If attribute does not exist, will show error message. Otherwise, will launch an editor on the existing value. Useage: \"edit <path.to.attribute>\""},
 	{"command":"exit","description":"Exits the editor (see also \"quit\")"},
 	{"command":"go","description":"Moves the editing location. Used to delve into the pages or props to edit text and tags. Useage: \"go [page|prop|attr] [pageID|propID|attrTYPE]\". (see also \"og\" for inverse)"},
 	{"command":"help","description":"Displays all known commands or appropriate data types. Useage: \"help <attr|exit>\""},
@@ -32,6 +32,22 @@ EXITS = [
 	["easy",""],
 	["conditional",""],
 ]
+TEMPLATES = {
+		"page":{"description":["new page",{}],"props":{},"exits":{}},
+		"exit":"",
+		"prop":{"description":["new prop",{}],"tags":{}},
+		"attr":{
+			"key":"",
+			"lock":"",
+			"locked":"",
+			"restricted":1,
+			"takeable":0,
+			"use":{},
+			"usen't":{},
+			"contents":{},
+		},
+}
+EDITOR = os.environ.get("EDITOR", "vim")
 
 # ~~~~~~~~ Declaration of Functions ~~~~~~~~
 
@@ -129,14 +145,25 @@ def list_everything(game, position, locality, command):
 			print("\t", end="")
 			print(a)
 
-def game_edit(gamePath):
+#def edit_text(text):
+#	with tempfile.NamedTemporaryFile(suffix=".tmp", delete=False) as tf:
+#		tf.write(bytes(text, "utf-8"))		# places text into temp file
+#		tf.flush()							# flushes buffer to ensure text got placed
+#		subprocess.run([EDITOR, tf.name])	# opens default text editor
+#		tf.seek(0)							# seeks to start of file (after it has been edited)
+#		result = tf.read().decode("utf-8")	# saves newly edited text
+#		tf.close()							# closes temp file so it can be deleted
+#		os.unlink(tf.name)					# unlinks temp file for os to clean up
+#	return result
+
+def game_edit(gamePath):    # Main editing command loop
 	game = game_load(gamePath)
 	if not game:
 		return 0
 	else:
 		print("Starting editor...\n")
 	position = []	# a list of lists for finding the current editing location. Empty means root level. Each index has the form of ["type", "id"]
-	locality = snapshot(game, position)	# a copy of the editing position used for quick data lookup. Changes should be made to the original game variable instead
+	locality = snapshot(game, position)	# a copy of the editing position used for quick data lookup. Any changes should be made to the original game variable instead
 	saved = True	# flag that gets turned to False when any changes are made and restored when saving
 	command = "list pages".split(" ")
 	while(True):
@@ -160,6 +187,42 @@ def game_edit(gamePath):
 				position = navigate(game, position, locality, command[1], command[2])
 				locality = snapshot(game, position)
 				list_everything(game, position, locality, ["list"])
+		elif command[0] == "add":
+			if len(command) >= 3:
+				if command[1] in ["page","exit","prop","attr"]:
+					if command[1] == "page":
+						game["pages"][command[2]] = TEMPLATES["page"]
+						print("Page {0} added.".format(command[2]))
+					elif command[1] == "exit":
+						breakpoint()
+						if len(position) >= 1:
+							game["pages"][position[0][1]]["exits"] = TEMPLATES["exit"]
+							print("Exit {0} added.".format(command[2]))
+						else:
+							print("Error adding exit. Must be within a page first.")
+					elif command[1] == "prop":
+						if len(position) >= 1:
+							breakpoint()
+							game["pages"][position[0][1]]["props"][command[2]] = TEMPLATES["prop"]
+							print("Prop {0} added.".format(command[2]))
+						else:
+							print("Error adding prop. Must be within a page first.")
+					elif command[1] == "attr":
+						if len(position) >= 3:
+							if position[1][0] == "prop":
+								game["pages"][position[0][1]]["props"][position[1][1]] = TEMPLATES["prop"]
+								print("Attribute {0} added to prop.".format(command[2]))
+							else:
+								print("Adding an attr here is not implemented yet (TODO). Must be in a prop.")
+						else:
+							print("Error adding prop. Must be within a page first.")
+				else:
+					print("Invalid arguments. Useage: \"add [page|exit|prop|attr] [pageID|exitTYPE|propID|attrTYPE]\"")
+			else:
+				print("Useage: \"add [page|exit|prop|attr] [pageID|exitTYPE|propID|attrTYPE]\"")
+		#elif command[0] == "edit":
+			#if position[-1][0] == "description":
+				#edit_text(locality)
 		#elif command[0] == "":
 		else:
 			print("Unknown command. Type \"help\" for a list of commands.")
